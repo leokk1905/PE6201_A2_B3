@@ -4,7 +4,7 @@ All the working code is in `A2_scaffold/`: flat, single-purpose Python modules, 
 only. `A2_reference_data/` holds the data, its generator and its checker. Settings live in one
 file, `A2_scaffold/config.py`. Results land in `A2_scaffold/results/`.
 
-| file | lines | what it does |
+| File | Lines | What it does |
 |---|---|---|
 | `config.py` | 172 | The one place to change a setting: `BACKEND` (scripted or live), `MODEL`, `PROBLEM`, `VERSION` (v1 or v2 tool descriptors), `TOOL_CALL_MODE` (serial or parallel), the step cap (8), the token budget (60,000), `AUTONOMY` (suggest, confirm or act) and prices. |
 | `agent.py` | 388 | The ReAct loop. `run_case` hands the model the referral, executes its tool calls, checks every guardrail each turn and returns the decision record with turns, tokens and cost. |

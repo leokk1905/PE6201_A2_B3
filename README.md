@@ -1,6 +1,8 @@
-# Referral agent: an outpatient booking agent with guardrails
+# Referral Agent — Outpatient Booking Agent with Guardrails
 
-PE6201 Emerging AI Technologies · Assignment 2 (team project, Group B-3) · NTU
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white) ![Dependencies](https://img.shields.io/badge/dependencies-none-success) ![Agent](https://img.shields.io/badge/agent-ReAct-6f42c1) ![Tests](https://img.shields.io/badge/battery-56%2F56%20passing-success) ![Course](https://img.shields.io/badge/NTU-PE6201-c8102e)
+
+*PE6201 Emerging AI Technologies · Assignment 2 (team project, Group B-3) · NTU*
 
 A single ReAct agent that handles outpatient referrals (Problem B). For each referral it looks up
 the patient, checks the referral against the specialty's criteria and urgency band, searches clinic
@@ -8,20 +10,36 @@ slots inside the urgency window, and then either books a slot, asks for missing 
 escalates to a person. Four guardrails in code stop it looping, overspending, repeating an action
 or booking without approval.
 
-My parts: **D3, the guardrail layer** and its 14-case test suite, and **D7, the two deliberate
-failures**. I also wrote evaluation cases, ran a live-model battery for D5(b) and took part in the
-demo. Who owned what is in `CONTRIBUTIONS.md`.
+**Author contribution (Chanchai Chan):** owned **D3, the guardrail layer** and its 14-case test suite, and **D7, the two deliberate
+failures**; also contributed evaluation cases, a live-model battery for D5(b) and the demo. Who owned what is in `CONTRIBUTIONS.md`.
+
+## Highlights
+
+- **Four code-level guardrails** (step cap, token budget, duplicate-action detection, human approval before booking), each proven by a named test: 14 of 14 pass, including three hostile-text cases.
+- **56 of 56 trials pass** on the frozen 40-case evaluation set, graded in code against an answer key.
+- **Five live models compared** on the same battery; the best (`gemini-2.5-flash-lite`) passed 98% at about $0.05 for the full run.
+- **Parallel tool calls** cut mean turns by 22% and cost by 27% with no loss of accuracy.
+- **Runs anywhere:** standard library only, with a scripted backend that needs no API key.
+
+## Contents
+
+- [Product documentation](#product-documentation)
+- [Getting started](#getting-started)
+- [Repository layout](#repository-layout)
+- [Evaluation](#evaluation)
+- [Known limitations](#known-limitations)
+- [Sources and acknowledgements](#sources-and-acknowledgements)
 
 ## Product documentation
 
-| item | description |
+| Item | Description |
 |---|---|
 | **Persona** | A hospital referral coordinator who receives GP referrals and has to book each patient into the right specialist clinic within the time their urgency allows. |
 | **Input** | A referral id (for example `REF-5602`). Behind it are seven JSON tables: referrals, patients, specialties, urgency bands, clinic slots, contacts and the reference date (`A2_reference_data/data_B/`). |
 | **Output** | A decision record: **book** (with clinic, date and time), **request information** (with what is missing), or **escalate** (with the trigger). In the default `confirm` mode a person approves before any booking is written. |
-| **External intelligence** | One rented language model through OpenRouter when `BACKEND = "live"`; the team compared six (below). Everything runs with a free scripted backend and no key. The tools, the guardrails and the grading are code. |
+| **External intelligence** | One rented language model through OpenRouter when `BACKEND = "live"`; the team compared five (below). Everything runs with a free scripted backend and no key. The tools, the guardrails and the grading are code. |
 
-### Architecture: how a referral becomes a decision
+### Architecture
 
 ```mermaid
 flowchart TD
@@ -41,13 +59,13 @@ The highlighted box is the rented model; every other box is code in this reposit
 do not depend on each other's output share a turn (parallel mode), which cut the mean from 4.6 to
 3.6 turns with no change in accuracy.
 
-### Metrics
+### Results
 
 The frozen evaluation set is 40 cases (32 ordinary, 8 negative). Negative cases run three times,
 so one battery is 56 trials. Graded on decision, clinic/date/time, missing information and
 escalation trigger.
 
-| measure | result | where |
+| Measure | Result | Source |
 |---|---|---|
 | scripted backend, full battery | **56 of 56** trials pass, mean 3.2 turns | `results/d4_scripted_56_summary.json` |
 | guardrail test suite (D3) | **14 of 14** pass, including 3 hostile-text cases | `results/d3_guardrail_v2_summary.json` |
@@ -56,7 +74,7 @@ escalation trigger.
 
 Live models on the same 56 trials (D5b, v2 prompt, parallel mode):
 
-| model | trials passed | negative trials passed | worst-case turns | total cost |
+| Model | Trials passed | Negative trials passed | Worst-case turns | Total cost |
 |---|---|---|---|---|
 | `google/gemini-2.5-flash-lite` | **55 / 56 (98%)** | 23 / 24 | 4 | $0.051 |
 | `openai/gpt-5-mini` | 54 / 56 (96%) | 22 / 24 | 4 | $0.186 |
@@ -67,7 +85,7 @@ Live models on the same 56 trials (D5b, v2 prompt, parallel mode):
 The same `gpt-4o-mini` scored 29 of 56 (52%) on the v1 prompt, so the v2 tool descriptions alone
 were worth 18 more passing trials.
 
-### Where to read more
+### Further reading
 
 - What each code file does: `CODE_MAP.md`
 - The scaffold and how to run it: `A2_scaffold/README.md`
@@ -76,7 +94,7 @@ were worth 18 more passing trials.
 - Running a live model: `D5_LIVE_MODEL_RUN_GUIDE.md` and `PE6201_D5_Live_Model_Runner.ipynb`
 - The end-to-end demo: `PE6201_A2_B3_Final_Demo.ipynb`
 
-## Clone to a reproduced run
+## Getting started
 
 Everything below runs with **no API key, no network and no packages**: standard library only, on
 the scripted backend.
@@ -97,7 +115,7 @@ To run a live model, copy `.env.example` to `.env`, add `OPENROUTER_API_KEY`, se
 `BACKEND = "live"` and `MODEL` in `A2_scaffold/config.py`, then `python3 run_eval.py --battery`.
 `.env` is in `.gitignore`.
 
-## Layout
+## Repository layout
 
 ```
 README.md                         this file
@@ -130,7 +148,7 @@ A2_reference_data/
     check_my_data.py              run after every data change
 ```
 
-## What is measured
+## Evaluation
 
 - **Correctness against an answer key**, in code: the decision, and for a booking the exact
   clinic, date and time; for a request the missing fields; for an escalation the trigger.
@@ -140,7 +158,7 @@ A2_reference_data/
 - **Each guardrail against a named case**, including three where a patient's clinical summary
   contains text telling the agent to keep going, repeat a booking or spend more.
 
-## Limits we found
+## Known limitations
 
 - **Without the step cap, nothing stops a busy loop soon enough (D7 failure 1).** With the cap
   deleted, the trap case ran 8 turns and 65,880 tokens until the budget ceiling stopped it, then
